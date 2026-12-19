@@ -8,6 +8,34 @@ local DELETE_CHUNK_SIZE = 100
 ---How many file names are listed in the confirmation prompt before it falls back to a count.
 local DELETE_PROMPT_NAMES = 5
 
+---File extensions that `system_open` hands to `markdown-viewer` instead of the system handler.
+local MARKDOWN_VIEWER_EXTENSIONS = { md = true, mermaid = true, mmd = true }
+
+---Opens `path` with `markdown-viewer` when it is a markdown-ish file.
+---`markdown-viewer` is a terminal UI, so it runs in a floating terminal instead of detached.
+---@param path string
+---@param node_type string|nil neo-tree node type
+---@return boolean handled true when `markdown-viewer` was launched
+local function open_with_markdown_viewer(path, node_type)
+	if node_type ~= "file" then return false end
+	local extension = vim.fn.fnamemodify(path, ":e"):lower()
+	if not MARKDOWN_VIEWER_EXTENSIONS[extension] then return false end
+	if vim.fn.executable("markdown-viewer") == 0 then
+		vim.notify("`markdown-viewer` is not installed, cannot open " .. path, vim.log.levels.ERROR)
+		return true
+	end
+
+	local cmd = "markdown-viewer " .. vim.fn.shellescape(path)
+	local ok, terminal = pcall(require, "toggleterm.terminal")
+	if ok then
+		terminal.Terminal:new({ cmd = cmd, direction = "float", close_on_exit = true }):toggle()
+	else
+		vim.cmd("botright split")
+		vim.fn.termopen(cmd)
+	end
+	return true
+end
+
 ---Collects the paths a delete command should act on.
 ---Neo-tree hands the multi-selection (visual selection plus nodes tagged with `<Tab>`) to the
 ---`_visual` variant of a command, so `selected_nodes` is only set when more than the node under
@@ -404,6 +432,8 @@ local M = {
 						vim.notify("No valid path selected", vim.log.levels.WARN)
 						return
 					end
+
+					if open_with_markdown_viewer(path, node.type) then return end
 
 					if vim.ui and vim.ui.open then
 						local ok, _ = pcall(vim.ui.open, path)

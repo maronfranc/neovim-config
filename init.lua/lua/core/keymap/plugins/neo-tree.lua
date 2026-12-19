@@ -5,7 +5,7 @@ local M = {}
 
 ---Runs `action` and then puts the input popup in NORMAL mode.
 ---Neo-tree always opens its input popups in INSERT mode (`neo-tree.ui.inputs` runs `:startinsert`),
----but the rename prompt is already pre-filled with the current name, so NORMAL mode is handier:
+---but rename/paste prompts are already pre-filled with a name, so NORMAL mode is handier:
 ---edit the name with motions/operators, submit with <CR>, cancel with <Esc> or q.
 ---@param action string Neo-tree command, e.g. "rename_basename".
 ---@return fun(state: table)
@@ -50,7 +50,7 @@ M.explorer = {
 	["r"] = input_in_normal_mode("rename_basename"),
 	["y"] = "copy_to_clipboard",
 	["x"] = "cut_to_clipboard",
-	["p"] = "paste_from_clipboard",
+	["p"] = input_in_normal_mode("paste_from_clipboard"),
 	["q"] = "close_window",
 	["?"] = "show_help",
 	["<"] = "prev_source",

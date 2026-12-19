@@ -24,8 +24,11 @@ vim.keymap.set({ "n", "v" }, "<A-d>", "30jzz", { desc = "Move 30 down" })
 -- Comment: there are certain control characters that map exactly to other keys, and console vim can not tell the difference between them <C-m> == <CR>, and <C-h> == <BS> and <C-[> == <ESC> and <C-j> is a newline. This means you cannot map to one of these key combos without getting the other one - DJMcMayhem.
 local ctrl_backspace = "<C-H>"
 vim.keymap.set("i", ctrl_backspace, "<ESC>dvbi", { desc = "Delete previous word." })
-vim.keymap.set("i", "<C-l>", "<ESC>A", { desc = "Move to the end of the line." })
-vim.keymap.set("n", "<C-l>", "$", { desc = "Move to the end of the line." })
+vim.keymap.set("i", "<C-BS>", "<ESC>dvbi", { desc = "Delete previous word." })
+vim.keymap.set("i", "<A-h>", "<C-o>0", { desc = "Move to the beginning of the line." })
+vim.keymap.set("n", "<A-h>", "0", { desc = "Move to the beginning of the line." })
+vim.keymap.set("i", "<A-l>", "<ESC>A", { desc = "Move to the end of the line." })
+vim.keymap.set("n", "<A-l>", "$", { desc = "Move to the end of the line." })
 
 -- ===== ===== ===== ===== Code edit ===== ===== ===== ===== --
 -- - Comment helper: "./plugins/comment.lua".
@@ -55,8 +58,8 @@ vim.keymap.set("v", "cs", "gc", { remap = true, desc = "Comment selection" })
 -- - Open terminal: "./plugins/toggleterm.lua".
 -- - Open side file explorer: "./plugins/neo-tree.lua".
 -- ===== ===== ===== ===== ====== ===== ===== ===== ===== --
-vim.keymap.set("n", "<A-h>", "<CMD>:vertical resize +10<CR>", { silent = true })
-vim.keymap.set("n", "<A-l>", "<CMD>:vertical resize -10<CR>", { silent = true })
+vim.keymap.set("n", "<C-h>", "<CMD>:vertical resize +10<CR>", { silent = true })
+vim.keymap.set("n", "<C-l>", "<CMD>:vertical resize -10<CR>", { silent = true })
 
 local quit_without_saving = "Quit without saving."
 vim.keymap.set("n", "<C-q>", ":q!", { desc = quit_without_saving })

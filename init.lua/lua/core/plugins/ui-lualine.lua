@@ -62,13 +62,14 @@ local M = {
 			---Match: "filename.ext" and "filename.ext [+]" and "filename [+]" and "filename [+]"
 			fmt = function(path, _) -- (path, context)
 				local REGEX_FILENAME_AND_EXT = "^([a-zA-Z-0-9_-]+)%.[a-zA-Z-0-9]+"
-				local REGEX_FILENAME = "^([a-zA-Z-0-9]+)"
-				local matched_filename = path:match(REGEX_FILENAME_AND_EXT) or path:match(REGEX_FILENAME) or ""
-				if matched_filename == "" then return path end
-
-				local REGEX_ENDING_WITH_SYMBOLD = "%s+(.+)$"
-				local matched_symbold = path:match(REGEX_ENDING_WITH_SYMBOLD) or ""
-				return matched_symbold .. matched_filename
+			local symbol = ""
+			if path:match("%s+%+$") then
+			symbol = " [+]"
+				path = path:gsub("%s+%+$", "")
+			end
+			local filename = path:match("^(.+)%.([^.]+)$")
+			if not filename then return path end
+			return filename .. symbol
 			end,
 		}
 
